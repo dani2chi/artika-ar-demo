@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Artika — View in Your Room</title>
+
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0e0e10;
+      --fg: #f5f5f3;
+      --muted: #9a9a98;
+      --accent: #d4af6a;
+      --card: #17171a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    header {
+      padding: 24px 20px 8px;
+      text-align: center;
+      letter-spacing: 0.18em;
+      font-size: 13px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 20px 48px;
+    }
+    .stage {
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 4 / 5;
+      width: 100%;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    }
+    model-viewer {
+      width: 100%; height: 100%;
+      background-color: var(--card);
+      --poster-color: var(--card);
+    }
+    .meta {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin: 24px 4px 8px;
+    }
+    .title { font-size: 22px; font-weight: 500; letter-spacing: 0.01em; }
+    .price { font-size: 18px; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .dims  { color: var(--muted); font-size: 14px; margin: 0 4px 24px; }
+    .ar-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%;
+      padding: 18px;
+      background: var(--accent); color: #000;
+      border: none; border-radius: 12px;
+      font-size: 16px; font-weight: 600; letter-spacing: 0.02em;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ar-btn:active { transform: scale(0.99); }
+    .ar-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+    .ar-icon { width: 22px; height: 22px; }
+    .hint {
+      text-align: center; color: var(--muted); font-size: 13px;
+      margin-top: 14px; line-height: 1.5;
+    }
+    .hint.desktop { display: none; }
+    @media (hover: hover) and (pointer: fine) {
+      .hint.mobile { display: none; }
+      .hint.desktop { display: block; }
+    }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      background: rgba(212, 175, 106, 0.15); color: var(--accent);
+      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>Artika · Demo</header>
+
+  <main>
+    <div class="stage">
+      <model-viewer
+        id="viewer"
+        src="assets/sample.glb"
+        ios-src="assets/sample.usdz"
+        alt="Framed artwork preview"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        ar-scale="fixed"
+        ar-placement="wall"
+        camera-controls
+        touch-action="pan-y"
+        shadow-intensity="1"
+        environment-image="neutral"
+        exposure="1.05"
+        interaction-prompt="none">
+        <button slot="ar-button" class="ar-btn" id="arBtn">
+          <svg class="ar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 4 6v12l8 4 8-4V6z"/>
+            <path d="M4 6l8 4 8-4"/>
+            <path d="M12 22V10"/>
+          </svg>
+          View in Your Room
+        </button>
+      </model-viewer>
+    </div>
+
+    <div class="meta">
+      <div>
+        <div class="badge">Limited Edition</div>
+        <div class="title">Sample Piece</div>
+      </div>
+      <div class="price">— SAR</div>
+    </div>
+    <div class="dims" id="dims">60 × 80 cm · Walnut frame</div>
+
+    <p class="hint mobile">Tap to place the framed piece on your wall at real scale.</p>
+    <p class="hint desktop">Open this page on your phone to launch AR. Drag to rotate the 3D preview.</p>
+  </main>
+
+  <script>
+    const viewer = document.getElementById('viewer');
+    const btn = document.getElementById('arBtn');
+
+    viewer.addEventListener('ar-status', (e) => {
+      if (e.detail.status === 'failed') {
+        btn.disabled = true;
+        btn.firstElementChild.nextSibling.textContent = ' AR not supported on this device';
+      }
+    });
+  </script>
+</body>
+</html>
